@@ -1,0 +1,25 @@
+# =========================================================
+# TEMPLATE: Service with WebSocket support
+# Suitable for: Mattermost, Rocket.Chat, and realtime apps
+# Traefik handles WebSocket upgrades automatically.
+# =========================================================
+
+http:
+  routers:
+    mattermost:
+      rule: "Host(`chat.yourdomain.com`)"
+      entryPoints:
+        - websecure
+      service: mattermost
+      middlewares:
+        - rate-limit@file
+        - secure-headers@file
+        - compress@file
+      tls: {}
+
+  services:
+    mattermost:
+      loadBalancer:
+        servers:
+          - url: "http://mattermost-app:8065"
+        passHostHeader: true

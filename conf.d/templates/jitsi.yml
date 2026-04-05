@@ -1,0 +1,43 @@
+# =========================================================
+# TEMPLATE: Service with multiple WebSocket paths
+# Suitable for: Jitsi Meet
+# =========================================================
+
+http:
+  routers:
+    # Main router
+    jitsi:
+      rule: "Host(`meet.yourdomain.com`)"
+      entryPoints:
+        - websecure
+      service: jitsi
+      middlewares:
+        - rate-limit@file
+        - secure-headers@file
+      tls: {}
+      priority: 1
+
+    # XMPP WebSocket - higher priority to match first
+    jitsi-xmpp-ws:
+      rule: "Host(`meet.yourdomain.com`) && Path(`/xmpp-websocket`)"
+      entryPoints:
+        - websecure
+      service: jitsi
+      tls: {}
+      priority: 10
+
+    # Colibri WebSocket (JVB)
+    jitsi-colibri-ws:
+      rule: "Host(`meet.yourdomain.com`) && PathPrefix(`/colibri-ws/`)"
+      entryPoints:
+        - websecure
+      service: jitsi
+      tls: {}
+      priority: 10
+
+  services:
+    jitsi:
+      loadBalancer:
+        servers:
+          - url: "http://jitsi-web:80"
+        passHostHeader: true

@@ -1,0 +1,26 @@
+# =========================================================
+# TEMPLATE: Internal service with access protection
+# Suitable for: Grafana, Adminer, Portainer, admin tools
+# Choose either basic-auth or ip-whitelist middleware.
+# =========================================================
+
+http:
+  routers:
+    grafana:
+      rule: "Host(`grafana.yourdomain.com`)"
+      entryPoints:
+        - websecure
+      service: grafana
+      middlewares:
+        - rate-limit-strict@file   # stricter limit for admin tools
+        - secure-headers@file
+        - basic-auth@file          # password-protected
+        # - ip-whitelist@file      # or restrict by IP instead
+      tls: {}
+
+  services:
+    grafana:
+      loadBalancer:
+        servers:
+          - url: "http://grafana:3000"
+        passHostHeader: true

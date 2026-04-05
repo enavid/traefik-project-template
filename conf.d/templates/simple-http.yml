@@ -1,0 +1,24 @@
+# =========================================================
+# TEMPLATE: Simple HTTP service
+# Copy this file and rename it for each new service.
+# =========================================================
+
+http:
+  routers:
+    my-service:                                        # unique name
+      rule: "Host(`app.yourdomain.com`)"
+      entryPoints:
+        - websecure
+      service: my-service
+      middlewares:
+        - rate-limit@file          # always apply rate limiting
+        - secure-headers@file
+        - compress@file
+      tls: {}
+
+  services:
+    my-service:                                        # must match router name above
+      loadBalancer:
+        servers:
+          - url: "http://container-name:PORT"
+        passHostHeader: true

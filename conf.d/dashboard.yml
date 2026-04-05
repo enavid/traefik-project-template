@@ -1,0 +1,17 @@
+# =========================================================
+# dashboard.yml - Traefik Dashboard (localhost only)
+# Only reachable from the server itself, never from outside.
+# =========================================================
+
+http:
+  routers:
+    dashboard:
+      rule: "Host(`localhost`) || Host(`127.0.0.1`)"
+      entryPoints:
+        - websecure
+      service: api@internal
+      middlewares:
+        - rate-limit-strict@file
+        - ip-whitelist@file
+        - secure-headers@file
+      tls: {}

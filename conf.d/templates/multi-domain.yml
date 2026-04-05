@@ -1,0 +1,25 @@
+# =========================================================
+# TEMPLATE: Multiple domains for a single service
+# Suitable for: www + non-www, or multiple domain aliases
+# =========================================================
+
+http:
+  routers:
+    myapp:
+      rule: "Host(`yourdomain.com`) || Host(`www.yourdomain.com`)"
+      entryPoints:
+        - websecure
+      service: myapp
+      middlewares:
+        - rate-limit@file
+        - redirect-www@file        # redirects www to non-www
+        - secure-headers@file
+        - compress@file
+      tls: {}
+
+  services:
+    myapp:
+      loadBalancer:
+        servers:
+          - url: "http://myapp:8080"
+        passHostHeader: true

@@ -1,0 +1,60 @@
+# =========================================================
+# Traefik v3.6 - Static Configuration
+# =========================================================
+
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+api:
+  dashboard: true
+  insecure: false
+
+ping:
+  entryPoint: "ping"
+
+log:
+  level: INFO                          # overridden by TRAEFIK_LOG_LEVEL env if set
+  filePath: /var/log/traefik/traefik.log
+
+accessLog:
+  filePath: /var/log/traefik/access.log
+  format: json
+  filters:
+    statusCodes:
+      - "100-599"
+
+entryPoints:
+  ping:
+    address: "127.0.0.1:8082"
+
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+
+  websecure:
+    address: ":443"
+    http:
+      tls: {}
+
+providers:
+  docker:
+    endpoint: "tcp://socket-proxy:2375"
+    exposedByDefault: false
+    watch: true
+
+  file:
+    directory: /etc/traefik/conf.d
+    watch: true
+
+tls:
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /etc/traefik/certs/fullchain.pem
+        keyFile: /etc/traefik/certs/privkey.pem

@@ -1,0 +1,106 @@
+# =========================================================
+# middlewares.yml - Shared middleware definitions
+# Reference these in any service config as: name@file
+# =========================================================
+
+http:
+  middlewares:
+
+    # ---------------------------------------------------------
+    # Security Headers - recommended for all services
+    # ---------------------------------------------------------
+    secure-headers:
+      headers:
+        browserXssFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        stsIncludeSubdomains: true
+        stsPreload: true
+        stsSeconds: 31536000
+        customFrameOptionsValue: "SAMEORIGIN"
+        referrerPolicy: "strict-origin-when-cross-origin"
+        # Prevent leaking Traefik server info
+        customResponseHeaders:
+          Server: ""
+          X-Powered-By: ""
+        customRequestHeaders:
+          X-Forwarded-Proto: "https"
+
+    # ---------------------------------------------------------
+    # Security Headers - strict variant (CSP included)
+    # Use for apps you fully control (not third-party embeds)
+    # ---------------------------------------------------------
+    secure-headers-strict:
+      headers:
+        browserXssFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        stsIncludeSubdomains: true
+        stsPreload: true
+        stsSeconds: 31536000
+        customFrameOptionsValue: "DENY"
+        referrerPolicy: "strict-origin-when-cross-origin"
+        contentSecurityPolicy: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none';"
+        permissionsPolicy: "camera=(), microphone=(), geolocation=(), payment=()"
+        customResponseHeaders:
+          Server: ""
+          X-Powered-By: ""
+        customRequestHeaders:
+          X-Forwarded-Proto: "https"
+
+    # ---------------------------------------------------------
+    # Compression - gzip response compression
+    # ---------------------------------------------------------
+    compress:
+      compress:
+        excludedContentTypes:
+          - text/event-stream
+
+    # ---------------------------------------------------------
+    # Rate Limiting - protect against abuse
+    # Applied by default on all public services
+    # ---------------------------------------------------------
+    rate-limit:
+      rateLimit:
+        average: 100
+        burst: 50
+        period: 1s
+
+    # ---------------------------------------------------------
+    # Rate Limiting - strict variant for login/auth endpoints
+    # ---------------------------------------------------------
+    rate-limit-strict:
+      rateLimit:
+        average: 10
+        burst: 5
+        period: 1s
+
+    # ---------------------------------------------------------
+    # Basic Auth - protect internal services
+    # Generate password: echo $(htpasswd -nb user pass) | sed -e s/\\$/\\$\\$/g
+    # Save output to: conf.d/.htpasswd
+    # ---------------------------------------------------------
+    basic-auth:
+      basicAuth:
+        usersFile: /etc/traefik/conf.d/.htpasswd
+        removeHeader: true
+
+    # ---------------------------------------------------------
+    # IP Allowlist - restrict access to specific IPs
+    # ---------------------------------------------------------
+    ip-whitelist:
+      ipAllowList:
+        sourceRange:
+          - "127.0.0.1/32"
+          - "10.0.0.0/8"
+          - "172.16.0.0/12"
+          - "192.168.0.0/16"
+
+    # ---------------------------------------------------------
+    # Redirect www to non-www
+    # ---------------------------------------------------------
+    redirect-www:
+      redirectRegex:
+        regex: "^https://www\\.(.+)"
+        replacement: "https://${1}"
+        permanent: true
